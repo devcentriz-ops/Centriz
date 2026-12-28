@@ -2,16 +2,21 @@
 
 /* ---------------------------------------------------------------------------
    Design tokens
-   The three brand colours, the fonts and the corner radius are CSS variables.
-   Admin → Appearance overrides them at runtime (see src/lib/theme.js).
+   Colours, fonts and corner radius are CSS variables. The values below are
+   what the admin screens use. The public website gets its own values from
+   Admin → Appearance (see src/lib/theme.js), written into the page by
+   src/app/(site)/layout.js.
 --------------------------------------------------------------------------- */
 :root {
   --cz-ink: #141b4d;
   --cz-royal: #2b3a9f;
   --cz-accent: #e0304e;
+  --cz-on-accent: #ffffff;
+  --cz-accent-text: #e0304e;
   --cz-font-display: 'Bricolage Grotesque Variable', 'Hanken Grotesk Variable', system-ui, sans-serif;
   --cz-display-stretch: 88%;
   --cz-display-tracking: -0.014em;
+  --cz-display-weight: 680;
   --cz-font-body: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --cz-r-sm: 8px;
   --cz-r-md: 14px;
@@ -78,7 +83,7 @@
   }
 
   ::selection {
-    background: color-mix(in oklab, var(--cz-accent) 22%, white);
+    background: color-mix(in oklab, var(--cz-accent) 26%, white);
     color: var(--cz-ink);
   }
 
@@ -96,7 +101,53 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Components
+   Public website: the look
+   Everything inside .cz-site (the wrapper in src/app/(site)/layout.js).
+   Warm paper tones, hairlines instead of shadows, serif headlines.
+--------------------------------------------------------------------------- */
+.cz-site {
+  --color-mist: #f4f1ea;   /* stone: alternate section background */
+  --color-line: #e2ddd1;   /* hairlines */
+  --color-body: #48505f;   /* running text */
+  --color-muted: #626a79;  /* secondary text */
+  color: var(--color-body);
+}
+
+/* Headlines are set in the theme's headline weight, whatever weight a component asks for. */
+.cz-site :is(h1, h2, h3, h4),
+.cz-site .font-display {
+  font-weight: var(--cz-display-weight);
+  letter-spacing: var(--cz-display-tracking);
+  font-optical-sizing: auto;
+}
+.cz-site :is(h1, h2, h3, h4).font-sans {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* A hairline separates the footer from a dark section directly above it. */
+.cz-site > footer { border-top: 1px solid rgb(255 255 255 / 0.1); }
+
+/* Depth comes from hairlines; shadows are kept very quiet. */
+.cz-site .shadow-lift,
+.cz-site .hover\:shadow-lift:hover {
+  box-shadow: 0 18px 40px -30px rgb(13 22 38 / 0.35);
+}
+.cz-site .shadow-float {
+  box-shadow: 0 30px 60px -36px rgb(13 22 38 / 0.5);
+}
+
+/* The accent (brass by default) is a light colour: as text on paper it is deepened,
+   and anything filled with it carries dark text. */
+.cz-site .text-accent { color: var(--cz-accent-text); }
+.cz-site .on-dark .text-accent { color: var(--cz-accent); }
+.cz-site .on-dark .on-light .text-accent { color: var(--cz-accent-text); }
+.cz-site .bg-accent { color: var(--cz-on-accent); }
+.cz-site .on-dark :focus-visible { outline-color: var(--cz-accent); }
+.cz-site .on-dark .on-light :focus-visible { outline-color: var(--cz-royal); }
+
+/* ---------------------------------------------------------------------------
+   Public website: components
 --------------------------------------------------------------------------- */
 @layer components {
   .wrap {
@@ -110,81 +161,106 @@
 
   /* Type scale */
   .display-1 {
-    font-size: clamp(2.4rem, 4.2vw + 1.1rem, 4.2rem);
-    line-height: 0.98;
-    font-weight: 680;
+    font-size: clamp(2.45rem, 3.5vw + 1.25rem, 4.15rem);
+    line-height: 1.04;
+    font-weight: var(--cz-display-weight);
   }
   .display-2 {
-    font-size: clamp(1.95rem, 2.4vw + 1.1rem, 3.1rem);
-    line-height: 1.04;
-    font-weight: 660;
+    font-size: clamp(1.95rem, 2.1vw + 1.2rem, 3rem);
+    line-height: 1.08;
+    font-weight: var(--cz-display-weight);
   }
   .display-3 {
-    font-size: clamp(1.3rem, 0.7vw + 1.1rem, 1.6rem);
-    line-height: 1.15;
-    font-weight: 640;
+    font-size: clamp(1.35rem, 0.55vw + 1.18rem, 1.65rem);
+    line-height: 1.18;
+    font-weight: var(--cz-display-weight);
   }
   .lede {
-    font-size: clamp(1.05rem, 0.35vw + 0.98rem, 1.2rem);
-    line-height: 1.55;
+    font-size: clamp(1.06rem, 0.35vw + 0.99rem, 1.2rem);
+    line-height: 1.6;
   }
 
-  /* Buttons */
+  /* Buttons: ink on light sections, the accent on dark ones */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.55rem;
-    min-height: 3rem;
-    padding: 0.7rem 1.35rem;
+    gap: 0.6rem;
+    min-height: 3.125rem;
+    padding: 0.75rem 1.6rem;
     border-radius: var(--cz-r-sm);
     font-weight: 600;
     font-size: 0.975rem;
     line-height: 1.2;
     text-align: center;
-    transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s var(--ease-out-expo), box-shadow 0.2s;
-    border: 1.5px solid transparent;
+    border: 1px solid transparent;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s var(--ease-out-expo);
   }
-  .btn:active { transform: translateY(1px) scale(0.99); }
-  .btn-primary { background: var(--cz-accent); color: #fff; box-shadow: 0 10px 24px -12px var(--cz-accent); }
-  .btn-primary:hover { background: color-mix(in oklab, var(--cz-accent) 86%, black); }
-  .btn-ink { background: var(--cz-ink); color: #fff; }
-  .btn-ink:hover { background: color-mix(in oklab, var(--cz-ink) 84%, white); }
-  .btn-outline { border-color: color-mix(in oklab, var(--cz-ink) 22%, transparent); color: var(--cz-ink); background: transparent; }
-  .btn-outline:hover { border-color: var(--cz-ink); background: color-mix(in oklab, var(--cz-ink) 5%, transparent); }
-  .btn-ghost-light { border-color: rgb(255 255 255 / 0.3); color: #fff; background: rgb(255 255 255 / 0.04); }
-  .btn-ghost-light:hover { border-color: #fff; background: rgb(255 255 255 / 0.12); }
-  .btn-sm { min-height: 2.5rem; padding: 0.45rem 1rem; font-size: 0.9rem; }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary, .btn-ink { background: var(--cz-ink); color: #fff; }
+  .btn-primary:hover, .btn-ink:hover { background: color-mix(in oklab, var(--cz-ink) 82%, white); }
+  .btn-outline { border-color: color-mix(in oklab, var(--cz-ink) 30%, transparent); color: var(--cz-ink); background: transparent; }
+  .btn-outline:hover { border-color: var(--cz-ink); background: var(--cz-ink); color: #fff; }
+  .btn-ghost-light { border-color: rgb(255 255 255 / 0.3); color: #fff; background: transparent; }
+  .btn-ghost-light:hover { border-color: var(--cz-accent); color: var(--cz-accent); }
+  .btn-sm { min-height: 2.75rem; padding: 0.5rem 1.25rem; font-size: 0.925rem; }
 
-  /* Sections on the brand-dark background */
-  .on-dark { color: rgb(255 255 255 / 0.76); }
+  /* A text link with a fine accent underline, used beside buttons */
+  .link-rule {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding-block: 0.35rem;
+    font-weight: 600;
+    font-size: 0.975rem;
+    color: var(--cz-ink);
+    border-bottom: 1px solid var(--cz-accent);
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .link-rule:hover { border-color: currentColor; }
+
+  /* Sections on the dark brand background */
+  .on-dark { color: rgb(255 255 255 / 0.72); }
   .on-dark h1, .on-dark h2, .on-dark h3, .on-dark h4 { color: #fff; }
+  .on-dark .btn-primary { background: var(--cz-accent); color: var(--cz-on-accent); }
+  .on-dark .btn-primary:hover { background: color-mix(in oklab, var(--cz-accent) 84%, white); }
+  .on-dark .btn-ink { background: #fff; color: var(--cz-ink); }
+  .on-dark .btn-ink:hover { background: color-mix(in oklab, var(--cz-accent) 30%, white); }
+  .on-dark .link-rule { color: #fff; }
+  .on-dark .link-rule:hover { color: var(--cz-accent); }
+
+  /* A light surface (a card, a document) placed inside a dark section */
+  .on-light { color: var(--color-body); }
+  .on-light h1, .on-light h2, .on-light h3, .on-light h4 { color: var(--cz-ink); }
+  .on-dark .on-light .btn-primary, .on-dark .on-light .btn-ink { background: var(--cz-ink); color: #fff; }
+  .on-dark .on-light .btn-primary:hover, .on-dark .on-light .btn-ink:hover { background: color-mix(in oklab, var(--cz-ink) 82%, white); }
+  .on-dark .on-light .link-rule { color: var(--cz-ink); }
 
   /* Form controls (public site) */
   .field-label { display: block; margin-bottom: 0.4rem; font-size: 0.875rem; font-weight: 600; color: var(--cz-ink); }
   .field {
     display: block;
     width: 100%;
-    min-height: 3rem;
-    padding: 0.7rem 0.9rem;
+    min-height: 3.125rem;
+    padding: 0.75rem 0.95rem;
     border-radius: var(--cz-r-sm);
-    border: 1.5px solid var(--color-line);
+    border: 1px solid color-mix(in oklab, var(--cz-ink) 22%, white);
     background: #fff;
     color: var(--cz-ink);
     font-size: 1rem; /* 16px keeps iOS from zooming */
     transition: border-color 0.15s, box-shadow 0.15s;
   }
-  .field::placeholder { color: #9aa0bb; }
-  .field:hover { border-color: #c3c9de; }
-  .field:focus { outline: none; border-color: var(--cz-royal); box-shadow: 0 0 0 4px color-mix(in oklab, var(--cz-royal) 16%, transparent); }
+  .field::placeholder { color: #9a9fa8; }
+  .field:hover { border-color: color-mix(in oklab, var(--cz-ink) 40%, white); }
+  .field:focus { outline: none; border-color: var(--cz-ink); box-shadow: 0 0 0 3px color-mix(in oklab, var(--cz-accent) 38%, transparent); }
   textarea.field { min-height: 7rem; resize: vertical; }
 
   /* Formatted text from the editor */
-  .prose-cz { color: var(--color-body); font-size: 1.0625rem; line-height: 1.7; max-width: 70ch; }
-  .prose-cz > * + * { margin-top: 1.1em; }
-  .prose-cz h2 { font-size: 1.7rem; line-height: 1.15; font-weight: 650; margin-top: 2em; }
-  .prose-cz h3 { font-size: 1.3rem; line-height: 1.2; font-weight: 640; margin-top: 1.7em; }
-  .prose-cz h4 { font-size: 1.1rem; font-weight: 640; margin-top: 1.5em; }
+  .prose-cz { color: var(--color-body); font-size: 1.0625rem; line-height: 1.75; max-width: 70ch; }
+  .prose-cz > * + * { margin-top: 1.15em; }
+  .prose-cz h2 { font-size: 1.85rem; line-height: 1.15; font-weight: var(--cz-display-weight); margin-top: 2em; }
+  .prose-cz h3 { font-size: 1.4rem; line-height: 1.2; font-weight: var(--cz-display-weight); margin-top: 1.7em; }
+  .prose-cz h4 { font-size: 1.15rem; font-weight: var(--cz-display-weight); margin-top: 1.5em; }
   .prose-cz > :first-child { margin-top: 0; }
   .prose-cz a { color: var(--cz-royal); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .prose-cz a:hover { text-decoration-thickness: 2px; }
@@ -193,8 +269,8 @@
   .prose-cz ul { list-style: disc; }
   .prose-cz ol { list-style: decimal; }
   .prose-cz li + li { margin-top: 0.45em; }
-  .prose-cz li::marker { color: var(--cz-accent); }
-  .prose-cz blockquote { border-left: 3px solid var(--cz-accent); padding-left: 1.1em; color: var(--cz-ink); font-size: 1.15em; }
+  .prose-cz li::marker { color: var(--cz-accent-text); }
+  .prose-cz blockquote { border-left: 2px solid var(--cz-accent); padding-left: 1.2em; color: var(--cz-ink); font-family: var(--font-display); font-size: 1.3em; line-height: 1.4; }
   .prose-cz img { border-radius: var(--cz-r-md); max-width: 100%; height: auto; }
   .prose-cz hr { border: 0; border-top: 1px solid var(--color-line); margin-block: 2em; }
   .prose-cz table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
@@ -206,7 +282,7 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Small motion pieces
+   Small motion and decor pieces
 --------------------------------------------------------------------------- */
 @keyframes cz-spin-slow { to { transform: rotate(360deg); } }
 @keyframes cz-ring {
@@ -222,6 +298,17 @@
   background: currentColor;
   animation: cz-ring 2.6s ease-out infinite;
   z-index: -1;
+}
+
+/* The rosette pattern belongs to the admin sign-in page; the public site does not use it. */
+.cz-site .cz-rosette-art { display: none; }
+
+/* Fine ruled columns behind dark sections, like the columns of a ledger. */
+.cz-columns {
+  height: 100%;
+  border-inline: 1px solid rgb(255 255 255 / 0.04);
+  background-image: linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size: 25% 100%;
 }
 
 /* Arabic label on the licence preview */

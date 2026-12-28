@@ -155,9 +155,9 @@ export function cleanSettings(input) {
     ink: isHex(merged.theme.ink) ? merged.theme.ink : SETTINGS_DEFAULTS.theme.ink,
     royal: isHex(merged.theme.royal) ? merged.theme.royal : SETTINGS_DEFAULTS.theme.royal,
     accent: isHex(merged.theme.accent) ? merged.theme.accent : SETTINGS_DEFAULTS.theme.accent,
-    headingFont: HEADING_FONTS[merged.theme.headingFont] ? merged.theme.headingFont : 'bricolage',
-    bodyFont: BODY_FONTS[merged.theme.bodyFont] ? merged.theme.bodyFont : 'hanken',
-    radius: RADII[merged.theme.radius] ? merged.theme.radius : 'soft',
+    headingFont: HEADING_FONTS[merged.theme.headingFont] ? merged.theme.headingFont : SETTINGS_DEFAULTS.theme.headingFont,
+    bodyFont: BODY_FONTS[merged.theme.bodyFont] ? merged.theme.bodyFont : SETTINGS_DEFAULTS.theme.bodyFont,
+    radius: RADII[merged.theme.radius] ? merged.theme.radius : SETTINGS_DEFAULTS.theme.radius,
   };
 
   const delay = Number(merged.widgets.callbackDelay);

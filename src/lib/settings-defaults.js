@@ -1,5 +1,6 @@
 // The complete shape of the site settings, with the Centriz starting values.
 // Whatever is saved in Admin → Settings / Menus / Appearance is merged over this.
+import { THEME_DEFAULT, isLegacyTheme } from './theme.js';
 
 const businessSetup = [
   { label: 'Mainland company formation', href: '/mainland-company-formation-dubai' },
@@ -149,14 +150,7 @@ export const SETTINGS_DEFAULTS = {
     schemaBreadcrumbs: true,
     schemaWebsite: true,
   },
-  theme: {
-    ink: '#141b4d', // deep navy — headings, dark sections
-    royal: '#2b3a9f', // links and highlights
-    accent: '#e0304e', // buttons
-    headingFont: 'bricolage',
-    bodyFont: 'hanken',
-    radius: 'soft', // sharp | soft | round
-  },
+  theme: { ...THEME_DEFAULT }, // colours, fonts and corners: see src/lib/theme.js
   widgets: {
     whatsappButton: true,
     whatsappMessage: 'Hello Centriz, I would like to know more about setting up a business in the UAE.',
@@ -174,15 +168,22 @@ function isPlainObject(v) {
   return v !== null && typeof v === 'object' && !Array.isArray(v);
 }
 
-/** Deep-merge saved settings over the defaults. Arrays are replaced, not merged. */
-export function mergeSettings(saved = {}, base = SETTINGS_DEFAULTS) {
+function merge(saved, base) {
   const out = {};
   for (const key of Object.keys(base)) {
     const b = base[key];
     const s = saved?.[key];
-    if (isPlainObject(b)) out[key] = mergeSettings(isPlainObject(s) ? s : {}, b);
+    if (isPlainObject(b)) out[key] = merge(isPlainObject(s) ? s : {}, b);
     else if (s === undefined || s === null) out[key] = Array.isArray(b) ? structuredClone(b) : b;
     else out[key] = s;
   }
+  return out;
+}
+
+/** Deep-merge saved settings over the defaults. Arrays are replaced, not merged. */
+export function mergeSettings(saved = {}, base = SETTINGS_DEFAULTS) {
+  const out = merge(saved, base);
+  // A database that still holds the first version's untouched navy-and-crimson theme gets the current look.
+  if (base === SETTINGS_DEFAULTS && isLegacyTheme(out.theme)) out.theme = { ...THEME_DEFAULT };
   return out;
 }

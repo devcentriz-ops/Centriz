@@ -18,6 +18,14 @@ function isActive(pathname, href = '') {
   return pathname === path || pathname.startsWith(`${path}/`);
 }
 
+// A menu item: quiet until hovered, with a fine accent line under the current page.
+const navItem = (on) =>
+  cn(
+    'relative inline-flex h-11 items-center gap-1.5 px-3.5 text-[0.95rem] font-medium transition-colors hover:text-white',
+    'after:absolute after:inset-x-3.5 after:bottom-1.5 after:h-px after:origin-left after:bg-accent after:transition-transform after:duration-300',
+    on ? 'text-white after:scale-x-100' : 'text-white/75 after:scale-x-0 hover:after:scale-x-100'
+  );
+
 export function Header({ general, nav = [], cta, topbar, contact }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(null); // index of the open desktop menu
@@ -75,33 +83,33 @@ export function Header({ general, nav = [], cta, topbar, contact }) {
   };
 
   return (
-    <header ref={barRef} className="sticky top-0 z-50">
+    <header ref={barRef} className="on-dark sticky top-0 z-50 bg-ink">
       {topbar.show && (
-        <div className="hidden bg-ink text-[0.82rem] text-white/80 lg:block">
+        <div className="hidden border-b border-white/10 text-[0.82rem] text-white/65 lg:block">
           <div className="wrap flex h-10 items-center justify-between gap-6">
-            <div className="flex items-center gap-6">
-              {contact.email && (
-                <a href={`mailto:${contact.email}`} className="inline-flex items-center gap-2 hover:text-white">
-                  <Mail className="size-3.5" aria-hidden="true" />
-                  {contact.email}
-                </a>
-              )}
+            <div className="flex items-center gap-7">
               {contact.phone && (
-                <a href={contact.phoneHref} className="inline-flex items-center gap-2 hover:text-white">
-                  <Phone className="size-3.5" aria-hidden="true" />
+                <a href={contact.phoneHref} className="inline-flex items-center gap-2 transition-colors hover:text-white">
+                  <Phone className="size-3.5 text-accent" aria-hidden="true" />
                   {contact.phone}
                 </a>
               )}
+              {contact.email && (
+                <a href={`mailto:${contact.email}`} className="inline-flex items-center gap-2 transition-colors hover:text-white">
+                  <Mail className="size-3.5 text-accent" aria-hidden="true" />
+                  {contact.email}
+                </a>
+              )}
             </div>
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-7">
               {contact.whatsappHref !== '#' && (
-                <a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 hover:text-white">
+                <a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition-colors hover:text-white">
                   <WhatsAppIcon className="size-4" />
                   WhatsApp us
                 </a>
               )}
               {topbar.linkLabel && (
-                <SmartLink href={topbar.linkHref} className="font-semibold text-white underline decoration-accent decoration-2 underline-offset-4 hover:decoration-white">
+                <SmartLink href={topbar.linkHref} className="font-semibold text-white underline decoration-accent decoration-1 underline-offset-[5px] transition-colors hover:text-accent">
                   {topbar.linkLabel}
                 </SmartLink>
               )}
@@ -110,15 +118,10 @@ export function Header({ general, nav = [], cta, topbar, contact }) {
         </div>
       )}
 
-      <div
-        className={cn(
-          'border-b bg-white/85 backdrop-blur-xl transition-[box-shadow,border-color] duration-300',
-          scrolled || open !== null ? 'border-line shadow-[0_10px_30px_-18px_rgb(20_27_77/0.35)]' : 'border-transparent'
-        )}
-      >
-        <div className="wrap flex h-[4.5rem] items-center justify-between gap-4">
+      <div className={cn('border-b transition-[box-shadow,border-color] duration-300', scrolled || open !== null ? 'border-white/10 shadow-[0_18px_36px_-22px_rgb(0_0_0/0.7)]' : 'border-white/10')}>
+        <div className="wrap flex h-[4.5rem] items-center justify-between gap-4 lg:h-20">
           <SmartLink href="/" aria-label={`${general.siteName} home`} className="shrink-0">
-            <Logo general={general} />
+            <Logo general={general} light />
           </SmartLink>
 
           {/* Desktop navigation */}
@@ -129,14 +132,7 @@ export function Header({ general, nav = [], cta, topbar, contact }) {
                 if (!hasChildren(item)) {
                   return (
                     <li key={`${item.label}-${i}`}>
-                      <SmartLink
-                        href={item.href}
-                        className={cn(
-                          'rounded-ctl px-3.5 py-2 text-[0.95rem] font-medium transition-colors hover:bg-mist hover:text-ink',
-                          active ? 'text-ink' : 'text-body'
-                        )}
-                        aria-current={active ? 'page' : undefined}
-                      >
+                      <SmartLink href={item.href} className={navItem(active)} aria-current={active ? 'page' : undefined}>
                         {item.label}
                       </SmartLink>
                     </li>
@@ -145,17 +141,7 @@ export function Header({ general, nav = [], cta, topbar, contact }) {
                 const mega = isMega(item);
                 return (
                   <li key={`${item.label}-${i}`} className={mega ? 'static' : 'relative'} onMouseEnter={() => hoverOpen(i)} onMouseLeave={hoverClose}>
-                    <button
-                      type="button"
-                      aria-expanded={open === i}
-                      aria-haspopup="true"
-                      onClick={() => setOpen(open === i ? null : i)}
-                      className={cn(
-                        'inline-flex items-center gap-1.5 rounded-ctl px-3.5 py-2 text-[0.95rem] font-medium transition-colors hover:bg-mist hover:text-ink',
-                        open === i || active ? 'text-ink' : 'text-body',
-                        open === i && 'bg-mist'
-                      )}
-                    >
+                    <button type="button" aria-expanded={open === i} aria-haspopup="true" onClick={() => setOpen(open === i ? null : i)} className={navItem(open === i || active)}>
                       {item.label}
                       <ChevronDown className={cn('size-4 transition-transform duration-200', open === i && 'rotate-180')} aria-hidden="true" />
                     </button>
@@ -167,26 +153,20 @@ export function Header({ general, nav = [], cta, topbar, contact }) {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -6 }}
                           transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                          className={cn(
-                            'absolute z-50',
-                            mega ? 'inset-x-0 top-full' : 'left-0 top-full min-w-60 pt-3'
-                          )}
+                          className={cn('absolute z-50', mega ? 'inset-x-0 top-full' : 'left-0 top-full min-w-64 pt-3')}
                         >
                           {mega ? (
-                            <div className="border-b border-line bg-white shadow-float">
-                              <div className="wrap grid gap-x-10 gap-y-8 py-9" style={{ gridTemplateColumns: `repeat(${Math.min(item.children.length, 4)}, minmax(0, 1fr))` }}>
+                            <div className="border-b border-white/10 bg-ink shadow-[0_30px_60px_-30px_rgb(0_0_0/0.8)]">
+                              <div className="wrap grid gap-y-8 py-10" style={{ gridTemplateColumns: `repeat(${Math.min(item.children.length, 4)}, minmax(0, 1fr))` }}>
                                 {item.children.map((group, g) => (
-                                  <div key={`${group.label}-${g}`}>
-                                    <SmartLink href={group.href} className="font-display text-lg font-semibold text-ink hover:text-royal">
+                                  <div key={`${group.label}-${g}`} className={cn('px-8 first:pl-0 last:pr-0', g % 4 !== 0 && 'border-l border-white/10')}>
+                                    <SmartLink href={group.href} className="font-display text-[1.35rem] leading-tight text-white transition-colors hover:text-accent">
                                       {group.label}
                                     </SmartLink>
-                                    <ul className="mt-3 space-y-0.5 border-t border-line pt-3">
+                                    <ul className="mt-4 space-y-0.5">
                                       {(group.children || []).map((link, l) => (
                                         <li key={`${link.label}-${l}`}>
-                                          <SmartLink
-                                            href={link.href}
-                                            className="-mx-2 block rounded-md px-2 py-1.5 text-[0.93rem] text-body transition-colors hover:bg-mist hover:text-ink"
-                                          >
+                                          <SmartLink href={link.href} className="block py-1.5 text-[0.93rem] text-white/65 transition-colors hover:text-white">
                                             {link.label}
                                           </SmartLink>
                                         </li>
@@ -197,10 +177,10 @@ export function Header({ general, nav = [], cta, topbar, contact }) {
                               </div>
                             </div>
                           ) : (
-                            <ul className="rounded-card border border-line bg-white p-2 shadow-float">
+                            <ul className="rounded-card border border-white/12 bg-ink p-2 shadow-[0_30px_60px_-30px_rgb(0_0_0/0.8)]">
                               {item.children.map((link, l) => (
                                 <li key={`${link.label}-${l}`}>
-                                  <SmartLink href={link.href} className="block rounded-md px-3 py-2 text-[0.95rem] text-body hover:bg-mist hover:text-ink">
+                                  <SmartLink href={link.href} className="block rounded-ctl px-3 py-2 text-[0.95rem] text-white/75 transition-colors hover:bg-white/[0.06] hover:text-white">
                                     {link.label}
                                   </SmartLink>
                                 </li>
@@ -224,7 +204,7 @@ export function Header({ general, nav = [], cta, topbar, contact }) {
             )}
             <button
               type="button"
-              className="inline-flex size-11 items-center justify-center rounded-ctl text-ink hover:bg-mist lg:hidden"
+              className="inline-flex size-11 items-center justify-center rounded-ctl text-white hover:bg-white/10 lg:hidden"
               aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen((v) => !v)}
@@ -243,26 +223,26 @@ export function Header({ general, nav = [], cta, topbar, contact }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-            className="fixed inset-x-0 bottom-0 top-[4.5rem] z-40 overflow-y-auto overscroll-contain bg-white lg:hidden"
+            className="fixed inset-x-0 bottom-0 top-[4.5rem] z-40 overflow-y-auto overscroll-contain bg-ink lg:hidden"
           >
             <nav aria-label="Mobile" className="wrap pb-10 pt-2">
-              <ul className="divide-y divide-line">
+              <ul className="divide-y divide-white/10">
                 {nav.map((item, i) => (
                   <li key={`${item.label}-${i}`}>
                     {!hasChildren(item) ? (
-                      <SmartLink href={item.href} className="block py-4 font-display text-xl font-semibold text-ink">
+                      <SmartLink href={item.href} className="block py-4 font-display text-[1.45rem] text-white">
                         {item.label}
                       </SmartLink>
                     ) : (
                       <>
                         <button
                           type="button"
-                          className="flex w-full items-center justify-between py-4 text-left font-display text-xl font-semibold text-ink"
+                          className="flex w-full items-center justify-between py-4 text-left font-display text-[1.45rem] text-white"
                           aria-expanded={expanded === i}
                           onClick={() => setExpanded(expanded === i ? null : i)}
                         >
                           {item.label}
-                          <ChevronDown className={cn('size-5 transition-transform', expanded === i && 'rotate-180')} aria-hidden="true" />
+                          <ChevronDown className={cn('size-5 text-accent transition-transform', expanded === i && 'rotate-180')} aria-hidden="true" />
                         </button>
                         <AnimatePresence initial={false}>
                           {expanded === i && (
@@ -275,20 +255,20 @@ export function Header({ general, nav = [], cta, topbar, contact }) {
                             >
                               <div className="space-y-5 pb-5">
                                 {item.href && (
-                                  <SmartLink href={item.href} className="block text-[0.95rem] font-semibold text-royal">
+                                  <SmartLink href={item.href} className="block text-[0.95rem] font-semibold text-accent">
                                     View all {item.label.toLowerCase()}
                                   </SmartLink>
                                 )}
                                 {item.children.map((group, g) =>
                                   hasChildren(group) ? (
                                     <div key={`${group.label}-${g}`}>
-                                      <SmartLink href={group.href} className="block font-semibold text-ink">
+                                      <SmartLink href={group.href} className="block font-semibold text-white">
                                         {group.label}
                                       </SmartLink>
-                                      <ul className="mt-2 space-y-1 border-l border-line pl-4">
+                                      <ul className="mt-2 space-y-1 border-l border-white/15 pl-4">
                                         {group.children.map((link, l) => (
                                           <li key={`${link.label}-${l}`}>
-                                            <SmartLink href={link.href} className="block py-1.5 text-body">
+                                            <SmartLink href={link.href} className="block py-1.5 text-white/70">
                                               {link.label}
                                             </SmartLink>
                                           </li>
@@ -296,7 +276,7 @@ export function Header({ general, nav = [], cta, topbar, contact }) {
                                       </ul>
                                     </div>
                                   ) : (
-                                    <SmartLink key={`${group.label}-${g}`} href={group.href} className="block py-1 text-body">
+                                    <SmartLink key={`${group.label}-${g}`} href={group.href} className="block py-1 text-white/70">
                                       {group.label}
                                     </SmartLink>
                                   )
@@ -318,13 +298,13 @@ export function Header({ general, nav = [], cta, topbar, contact }) {
                   </SmartLink>
                 )}
                 {contact.phone && (
-                  <a href={contact.phoneHref} className="btn btn-outline w-full">
+                  <a href={contact.phoneHref} className="btn btn-ghost-light w-full">
                     <Phone className="size-4" aria-hidden="true" />
                     {contact.phone}
                   </a>
                 )}
                 {contact.whatsappHref !== '#' && (
-                  <a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-outline w-full">
+                  <a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer" className="btn btn-ghost-light w-full">
                     <WhatsAppIcon className="size-5 text-whatsapp" />
                     WhatsApp us
                   </a>

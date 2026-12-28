@@ -1,11 +1,14 @@
 // Decorative marks borrowed from the world of official paperwork:
-// a guilloche rosette (the fine line pattern on certificates) and an ink seal.
+// ledger columns behind dark sections, an ink seal, and a guilloche rosette.
 
-/** Guilloche rosette made of rotated ellipses. Purely decorative. */
+/**
+ * Guilloche rosette made of rotated ellipses. Purely decorative.
+ * Shown on the admin sign-in page only: the public site hides it (.cz-rosette-art in globals.css).
+ */
 export function Rosette({ className = '', lines = 36, spin = false, stroke = 'currentColor' }) {
   const items = Array.from({ length: lines }, (_, i) => (i * 180) / lines);
   return (
-    <svg viewBox="-260 -260 520 520" className={className} aria-hidden="true" fill="none">
+    <svg viewBox="-260 -260 520 520" className={`cz-rosette-art ${className}`} aria-hidden="true" fill="none">
       <g className={spin ? 'cz-rosette' : undefined} stroke={stroke} strokeWidth="0.7">
         {items.map((angle) => (
           <ellipse key={angle} rx="250" ry="92" transform={`rotate(${angle})`} />
@@ -22,26 +25,21 @@ export function Rosette({ className = '', lines = 36, spin = false, stroke = 'cu
   );
 }
 
-/** Background for dark hero bands: two faint rosettes and a soft glow. */
+/** Background for dark sections: a soft lift of light and fine ruled columns aligned to the page grid. */
 export function DarkBackdrop({ compact = false }) {
   return (
     <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
       <div
         className="absolute inset-0"
         style={{
-          background:
-            'radial-gradient(60% 80% at 85% 10%, color-mix(in oklab, var(--cz-royal) 70%, transparent) 0%, transparent 70%), radial-gradient(40% 60% at 0% 100%, color-mix(in oklab, var(--cz-accent) 22%, transparent) 0%, transparent 70%)',
+          background: compact
+            ? 'radial-gradient(70% 120% at 90% 0%, color-mix(in oklab, var(--cz-ink) 90%, white) 0%, transparent 62%)'
+            : 'radial-gradient(65% 90% at 85% 0%, color-mix(in oklab, var(--cz-ink) 89%, white) 0%, transparent 68%)',
         }}
       />
-      <Rosette
-        spin
-        className={
-          compact
-            ? 'absolute -right-40 -top-56 size-[34rem] text-white/[0.09]'
-            : 'absolute -right-56 -top-64 size-[52rem] text-white/[0.09] max-lg:-right-72 max-lg:size-[40rem]'
-        }
-      />
-      {!compact && <Rosette className="absolute -bottom-72 -left-64 size-[36rem] text-white/[0.06]" lines={24} />}
+      <div className="wrap absolute inset-0">
+        <div className="cz-columns" />
+      </div>
     </div>
   );
 }

@@ -53,7 +53,7 @@ export default async function SiteLayout({ children }) {
   const wa = whatsappHref(contact.whatsapp, widgets.whatsappMessage);
 
   return (
-    <>
+    <div className="cz-site">
       <style dangerouslySetInnerHTML={{ __html: themeCss(settings.theme) }} />
       {/* Structured data: managed in Admin → SEO → Schema manager */}
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(organisationSchema(settings, siteUrl()))} />
@@ -98,6 +98,6 @@ export default async function SiteLayout({ children }) {
           </Script>
         </>
       )}
-    </>
+    </div>
   );
 }

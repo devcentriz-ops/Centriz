@@ -2,7 +2,8 @@ import { cn } from '@/lib/utils';
 
 /**
  * Shows the uploaded logo (Admin → Settings → General). Until one is uploaded,
- * the site name is set as a wordmark.
+ * the site name is set as a wordmark: one colour on dark backgrounds, with the
+ * brand-red second letter on light ones.
  */
 export function Logo({ general = {}, light = false, className }) {
   const src = light ? general.logoLight || general.logo : general.logo;
@@ -17,16 +18,13 @@ export function Logo({ general = {}, light = false, className }) {
 
   return (
     <span className={cn('inline-flex flex-col leading-none', className)}>
-      <span
-        className={cn('font-display text-[1.65rem] font-extrabold uppercase tracking-[0.06em]', light ? 'text-white' : 'text-ink')}
-        style={{ fontStretch: '100%' }}
-      >
+      <span className={cn('font-sans text-[1.45rem] font-extrabold uppercase tracking-[0.14em]', light ? 'text-white' : 'text-ink')}>
         {name.slice(0, 1)}
-        <span className="text-accent">{name.slice(1, 2)}</span>
+        <span className={light ? undefined : 'text-[#d8334f]'}>{name.slice(1, 2)}</span>
         {name.slice(2)}
       </span>
       {general.tagline && (
-        <span className={cn('mt-1 text-[0.62rem] font-semibold uppercase tracking-[0.3em]', light ? 'text-white/70' : 'text-muted')}>
+        <span className={cn('mt-1.5 text-[0.58rem] font-medium uppercase tracking-[0.36em]', light ? 'text-white/65' : 'text-muted')}>
           {general.tagline}
         </span>
       )}

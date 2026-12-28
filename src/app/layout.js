@@ -4,6 +4,7 @@ import '@fontsource-variable/bricolage-grotesque/standard.css';
 import '@fontsource-variable/hanken-grotesk';
 import '@fontsource-variable/readex-pro';
 import '@fontsource-variable/fraunces';
+import '@fontsource-variable/newsreader/opsz.css';
 import '@fontsource-variable/instrument-sans/standard.css';
 import './globals.css';
 import { siteUrl } from '@/lib/utils';
