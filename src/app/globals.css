@@ -103,14 +103,19 @@
 /* ---------------------------------------------------------------------------
    Public website: the look
    Everything inside .cz-site (the wrapper in src/app/(site)/layout.js).
-   Warm paper tones, hairlines instead of shadows, serif headlines.
+   Deep navy, the logo's blue and red, frosted glass, soft shadows.
 --------------------------------------------------------------------------- */
 .cz-site {
-  --color-mist: #f4f1ea;   /* stone: alternate section background */
-  --color-line: #e2ddd1;   /* hairlines */
-  --color-body: #48505f;   /* running text */
-  --color-muted: #626a79;  /* secondary text */
+  --color-mist: #f3f6fc;   /* cool tint: alternate section background */
+  --color-line: #e1e7f3;   /* borders */
+  --color-body: #47506b;   /* running text */
+  --color-muted: #5d6683;  /* secondary text */
+  --cz-glow: color-mix(in oklab, var(--cz-royal) 45%, #5b9bff); /* the brand blue, brightened for glows on navy */
+  --cz-nav-space: 5rem;    /* room the floating navbar takes over the first section */
   color: var(--color-body);
+}
+@media (min-width: 1024px) {
+  .cz-site { --cz-nav-space: 6rem; }
 }
 
 /* Headlines are set in the theme's headline weight, whatever weight a component asks for. */
@@ -121,29 +126,83 @@
   font-optical-sizing: auto;
 }
 .cz-site :is(h1, h2, h3, h4).font-sans {
-  font-weight: 600;
+  font-weight: 650;
   letter-spacing: 0;
 }
 
-/* A hairline separates the footer from a dark section directly above it. */
-.cz-site > footer { border-top: 1px solid rgb(255 255 255 / 0.1); }
+/* The navbar floats over the page and takes no height of its own. The first section
+   of every page starts with matching empty space, so nothing hides underneath it. */
+.cz-nav { position: sticky; top: 0; z-index: 50; height: 0; }
+.cz-site main > section::before,
+.cz-site main > article > header:first-child::before {
+  content: '';
+  display: block;
+  height: var(--cz-nav-space);
+}
+.cz-site main > :is(section, article) ~ section::before { content: none; }
 
-/* Depth comes from hairlines; shadows are kept very quiet. */
+/* Frosted glass. .cz-glass sits on anything (the navbar), .cz-glass-strong is for menus
+   that carry a lot of text, .cz-glass-dark is for panels inside dark sections. */
+.cz-glass,
+.cz-glass-strong {
+  background: rgb(255 255 255 / 0.76);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), 0 1px 2px rgb(12 22 56 / 0.06), 0 14px 34px -16px rgb(12 22 56 / 0.3);
+}
+.cz-glass-strong {
+  background: rgb(255 255 255 / 0.93);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 2px 6px rgb(12 22 56 / 0.06), 0 30px 60px -24px rgb(12 22 56 / 0.4);
+}
+.cz-glass-dark {
+  background: linear-gradient(145deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.04));
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 34px 70px -34px rgb(0 0 0 / 0.6);
+}
+/* Browsers without backdrop blur get solid panels instead of see-through ones. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .cz-glass, .cz-glass-strong { background: rgb(255 255 255 / 0.97); }
+  .cz-glass-dark { background: color-mix(in oklab, var(--cz-ink) 86%, white); }
+}
+
+/* Every dark section carries a soft glow of the brand blue, with a trace of the red. */
+.cz-site .bg-ink.on-dark {
+  background-image:
+    radial-gradient(54rem 27rem at 88% -8%, color-mix(in oklab, var(--cz-glow) 40%, transparent), transparent 68%),
+    radial-gradient(40rem 22rem at -6% 108%, color-mix(in oklab, var(--cz-accent) 20%, transparent), transparent 70%);
+}
+.cz-site > footer {
+  background-color: color-mix(in oklab, var(--cz-ink) 78%, black);
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+
+/* Article cards without a cover photo get a smaller version of the same glow. */
+.cz-site article > .bg-ink {
+  background-image:
+    radial-gradient(24rem 14rem at 100% 0%, color-mix(in oklab, var(--cz-glow) 55%, transparent), transparent 70%),
+    radial-gradient(18rem 10rem at 0% 120%, color-mix(in oklab, var(--cz-accent) 28%, transparent), transparent 70%);
+}
+
+/* Soft, wide shadows */
 .cz-site .shadow-lift,
 .cz-site .hover\:shadow-lift:hover {
-  box-shadow: 0 18px 40px -30px rgb(13 22 38 / 0.35);
+  box-shadow: 0 1px 2px rgb(12 22 56 / 0.04), 0 20px 44px -20px rgb(12 22 56 / 0.2);
 }
 .cz-site .shadow-float {
-  box-shadow: 0 30px 60px -36px rgb(13 22 38 / 0.5);
+  box-shadow: 0 2px 6px rgb(12 22 56 / 0.06), 0 36px 72px -30px rgb(12 22 56 / 0.42);
 }
 
-/* The accent (brass by default) is a light colour: as text on paper it is deepened,
-   and anything filled with it carries dark text. */
+/* The accent as text: a shade deeper on light backgrounds, a shade lighter on navy. */
 .cz-site .text-accent { color: var(--cz-accent-text); }
-.cz-site .on-dark .text-accent { color: var(--cz-accent); }
+.cz-site .on-dark .text-accent { color: color-mix(in oklab, var(--cz-accent) 72%, white); }
 .cz-site .on-dark .on-light .text-accent { color: var(--cz-accent-text); }
 .cz-site .bg-accent { color: var(--cz-on-accent); }
-.cz-site .on-dark :focus-visible { outline-color: var(--cz-accent); }
+.cz-site .on-dark :focus-visible { outline-color: #fff; }
 .cz-site .on-dark .on-light :focus-visible { outline-color: var(--cz-royal); }
 
 /* ---------------------------------------------------------------------------
@@ -161,106 +220,124 @@
 
   /* Type scale */
   .display-1 {
-    font-size: clamp(2.45rem, 3.5vw + 1.25rem, 4.15rem);
+    font-size: clamp(2.4rem, 3.6vw + 1.15rem, 4.15rem);
     line-height: 1.04;
     font-weight: var(--cz-display-weight);
   }
   .display-2 {
-    font-size: clamp(1.95rem, 2.1vw + 1.2rem, 3rem);
-    line-height: 1.08;
+    font-size: clamp(1.9rem, 2.1vw + 1.2rem, 3.05rem);
+    line-height: 1.1;
     font-weight: var(--cz-display-weight);
   }
   .display-3 {
-    font-size: clamp(1.35rem, 0.55vw + 1.18rem, 1.65rem);
-    line-height: 1.18;
+    font-size: clamp(1.3rem, 0.5vw + 1.14rem, 1.55rem);
+    line-height: 1.2;
     font-weight: var(--cz-display-weight);
   }
   .lede {
-    font-size: clamp(1.06rem, 0.35vw + 0.99rem, 1.2rem);
-    line-height: 1.6;
+    font-size: clamp(1.04rem, 0.35vw + 0.97rem, 1.18rem);
+    line-height: 1.62;
   }
 
-  /* Buttons: ink on light sections, the accent on dark ones */
+  /* Buttons: the brand red for the main action, navy and white for the rest */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
     min-height: 3.125rem;
-    padding: 0.75rem 1.6rem;
-    border-radius: var(--cz-r-sm);
-    font-weight: 600;
+    padding: 0.75rem 1.65rem;
+    border-radius: var(--cz-r-btn, var(--cz-r-sm));
+    font-weight: 650;
     font-size: 0.975rem;
     line-height: 1.2;
     text-align: center;
     border: 1px solid transparent;
-    transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s var(--ease-out-expo);
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.25s, transform 0.25s var(--ease-out-expo);
   }
-  .btn:active { transform: translateY(1px); }
-  .btn-primary, .btn-ink { background: var(--cz-ink); color: #fff; }
-  .btn-primary:hover, .btn-ink:hover { background: color-mix(in oklab, var(--cz-ink) 82%, white); }
-  .btn-outline { border-color: color-mix(in oklab, var(--cz-ink) 30%, transparent); color: var(--cz-ink); background: transparent; }
-  .btn-outline:hover { border-color: var(--cz-ink); background: var(--cz-ink); color: #fff; }
-  .btn-ghost-light { border-color: rgb(255 255 255 / 0.3); color: #fff; background: transparent; }
-  .btn-ghost-light:hover { border-color: var(--cz-accent); color: var(--cz-accent); }
-  .btn-sm { min-height: 2.75rem; padding: 0.5rem 1.25rem; font-size: 0.925rem; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn-primary {
+    background: var(--cz-accent);
+    color: var(--cz-on-accent);
+    box-shadow: 0 12px 26px -14px color-mix(in oklab, var(--cz-accent) 85%, transparent);
+  }
+  .btn-primary:hover {
+    background: color-mix(in oklab, var(--cz-accent) 90%, black);
+    box-shadow: 0 16px 30px -14px color-mix(in oklab, var(--cz-accent) 95%, transparent);
+  }
+  .btn-ink { background: var(--cz-ink); color: #fff; }
+  .btn-ink:hover { background: color-mix(in oklab, var(--cz-ink) 82%, white); }
+  .btn-outline {
+    background: #fff;
+    border-color: var(--color-line);
+    color: var(--cz-ink);
+    box-shadow: 0 1px 2px rgb(12 22 56 / 0.05);
+  }
+  .btn-outline:hover { border-color: color-mix(in oklab, var(--cz-ink) 45%, white); }
+  .btn-ghost-light {
+    background: rgb(255 255 255 / 0.08);
+    border-color: rgb(255 255 255 / 0.22);
+    color: #fff;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .btn-ghost-light:hover { background: rgb(255 255 255 / 0.16); border-color: rgb(255 255 255 / 0.4); }
+  .btn-sm { min-height: 2.75rem; padding: 0.5rem 1.3rem; font-size: 0.925rem; }
 
-  /* A text link with a fine accent underline, used beside buttons */
+  /* A text link with a fine underline, used beside buttons */
   .link-rule {
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
     padding-block: 0.35rem;
-    font-weight: 600;
+    font-weight: 650;
     font-size: 0.975rem;
-    color: var(--cz-ink);
-    border-bottom: 1px solid var(--cz-accent);
+    color: var(--cz-royal);
+    border-bottom: 1px solid color-mix(in oklab, var(--cz-royal) 35%, transparent);
     transition: color 0.2s, border-color 0.2s;
   }
   .link-rule:hover { border-color: currentColor; }
 
   /* Sections on the dark brand background */
-  .on-dark { color: rgb(255 255 255 / 0.72); }
+  .on-dark { color: rgb(255 255 255 / 0.74); }
   .on-dark h1, .on-dark h2, .on-dark h3, .on-dark h4 { color: #fff; }
-  .on-dark .btn-primary { background: var(--cz-accent); color: var(--cz-on-accent); }
-  .on-dark .btn-primary:hover { background: color-mix(in oklab, var(--cz-accent) 84%, white); }
   .on-dark .btn-ink { background: #fff; color: var(--cz-ink); }
-  .on-dark .btn-ink:hover { background: color-mix(in oklab, var(--cz-accent) 30%, white); }
-  .on-dark .link-rule { color: #fff; }
-  .on-dark .link-rule:hover { color: var(--cz-accent); }
+  .on-dark .btn-ink:hover { background: color-mix(in oklab, var(--cz-ink) 8%, white); }
+  .on-dark .link-rule { color: #fff; border-color: rgb(255 255 255 / 0.4); }
 
-  /* A light surface (a card, a document) placed inside a dark section */
+  /* A light surface (a card, a form) placed inside a dark section */
   .on-light { color: var(--color-body); }
   .on-light h1, .on-light h2, .on-light h3, .on-light h4 { color: var(--cz-ink); }
-  .on-dark .on-light .btn-primary, .on-dark .on-light .btn-ink { background: var(--cz-ink); color: #fff; }
-  .on-dark .on-light .btn-primary:hover, .on-dark .on-light .btn-ink:hover { background: color-mix(in oklab, var(--cz-ink) 82%, white); }
-  .on-dark .on-light .link-rule { color: var(--cz-ink); }
+  .on-dark .on-light .btn-ink { background: var(--cz-ink); color: #fff; }
+  .on-dark .on-light .btn-ink:hover { background: color-mix(in oklab, var(--cz-ink) 82%, white); }
+  .on-dark .on-light .link-rule { color: var(--cz-royal); border-color: color-mix(in oklab, var(--cz-royal) 35%, transparent); }
 
   /* Form controls (public site) */
-  .field-label { display: block; margin-bottom: 0.4rem; font-size: 0.875rem; font-weight: 600; color: var(--cz-ink); }
+  .field-label { display: block; margin-bottom: 0.4rem; font-size: 0.875rem; font-weight: 650; color: var(--cz-ink); }
   .field {
     display: block;
     width: 100%;
     min-height: 3.125rem;
-    padding: 0.75rem 0.95rem;
+    padding: 0.75rem 1rem;
     border-radius: var(--cz-r-sm);
-    border: 1px solid color-mix(in oklab, var(--cz-ink) 22%, white);
+    border: 1px solid color-mix(in oklab, var(--cz-ink) 18%, white);
     background: #fff;
     color: var(--cz-ink);
     font-size: 1rem; /* 16px keeps iOS from zooming */
     transition: border-color 0.15s, box-shadow 0.15s;
   }
-  .field::placeholder { color: #9a9fa8; }
-  .field:hover { border-color: color-mix(in oklab, var(--cz-ink) 40%, white); }
-  .field:focus { outline: none; border-color: var(--cz-ink); box-shadow: 0 0 0 3px color-mix(in oklab, var(--cz-accent) 38%, transparent); }
+  .field::placeholder { color: #979db3; }
+  .field:hover { border-color: color-mix(in oklab, var(--cz-ink) 36%, white); }
+  .field:focus { outline: none; border-color: var(--cz-royal); box-shadow: 0 0 0 4px color-mix(in oklab, var(--cz-royal) 18%, transparent); }
   textarea.field { min-height: 7rem; resize: vertical; }
 
   /* Formatted text from the editor */
   .prose-cz { color: var(--color-body); font-size: 1.0625rem; line-height: 1.75; max-width: 70ch; }
   .prose-cz > * + * { margin-top: 1.15em; }
-  .prose-cz h2 { font-size: 1.85rem; line-height: 1.15; font-weight: var(--cz-display-weight); margin-top: 2em; }
-  .prose-cz h3 { font-size: 1.4rem; line-height: 1.2; font-weight: var(--cz-display-weight); margin-top: 1.7em; }
-  .prose-cz h4 { font-size: 1.15rem; font-weight: var(--cz-display-weight); margin-top: 1.5em; }
+  .prose-cz h2 { font-size: 1.8rem; line-height: 1.15; font-weight: var(--cz-display-weight); margin-top: 2em; }
+  .prose-cz h3 { font-size: 1.35rem; line-height: 1.2; font-weight: var(--cz-display-weight); margin-top: 1.7em; }
+  .prose-cz h4 { font-size: 1.12rem; font-weight: var(--cz-display-weight); margin-top: 1.5em; }
   .prose-cz > :first-child { margin-top: 0; }
   .prose-cz a { color: var(--cz-royal); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .prose-cz a:hover { text-decoration-thickness: 2px; }
@@ -269,14 +346,14 @@
   .prose-cz ul { list-style: disc; }
   .prose-cz ol { list-style: decimal; }
   .prose-cz li + li { margin-top: 0.45em; }
-  .prose-cz li::marker { color: var(--cz-accent-text); }
-  .prose-cz blockquote { border-left: 2px solid var(--cz-accent); padding-left: 1.2em; color: var(--cz-ink); font-family: var(--font-display); font-size: 1.3em; line-height: 1.4; }
+  .prose-cz li::marker { color: var(--cz-royal); }
+  .prose-cz blockquote { border-left: 3px solid var(--cz-accent); padding-left: 1.2em; color: var(--cz-ink); font-family: var(--font-display); font-size: 1.25em; line-height: 1.4; font-weight: 600; }
   .prose-cz img { border-radius: var(--cz-r-md); max-width: 100%; height: auto; }
   .prose-cz hr { border: 0; border-top: 1px solid var(--color-line); margin-block: 2em; }
   .prose-cz table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
   .prose-cz th, .prose-cz td { border: 1px solid var(--color-line); padding: 0.6em 0.8em; text-align: left; vertical-align: top; }
   .prose-cz th { background: var(--color-mist); color: var(--cz-ink); }
-  .prose-cz code { background: var(--color-mist); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.92em; }
+  .prose-cz code { background: var(--color-mist); padding: 0.1em 0.35em; border-radius: 6px; font-size: 0.92em; }
   .on-dark .prose-cz { color: rgb(255 255 255 / 0.78); }
   .on-dark .prose-cz strong, .on-dark .prose-cz a { color: #fff; }
 }
@@ -303,17 +380,32 @@
 /* The rosette pattern belongs to the admin sign-in page; the public site does not use it. */
 .cz-site .cz-rosette-art { display: none; }
 
-/* Fine ruled columns behind dark sections, like the columns of a ledger. */
-.cz-columns {
-  height: 100%;
-  border-inline: 1px solid rgb(255 255 255 / 0.04);
-  background-image: linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px);
-  background-size: 25% 100%;
+/* A fine grid that fades out towards the edges, behind dark sections. */
+.cz-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.055) 1px, transparent 1px);
+  background-size: 4.5rem 4.5rem;
+  -webkit-mask-image: radial-gradient(ellipse 75% 75% at 65% 30%, #000 15%, transparent 72%);
+  mask-image: radial-gradient(ellipse 75% 75% at 65% 30%, #000 15%, transparent 72%);
+}
+
+/* A soft ball of light. Set its colour with the --orb variable. */
+.cz-orb {
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, var(--orb, var(--cz-glow)), transparent);
+}
+
+/* A row of the draggable list. react-spring moves --lift from 0 (at rest) to 1 (picked up),
+   and the shadow and the blue outline grow with it. */
+.cz-drag-row {
+  box-shadow:
+    0 calc(1px + var(--lift, 0) * 17px) calc(2px + var(--lift, 0) * 38px) calc(var(--lift, 0) * -12px) rgb(12 22 56 / calc(0.05 + var(--lift, 0) * 0.2)),
+    0 0 0 calc(var(--lift, 0) * 2px) color-mix(in oklab, var(--cz-royal) 55%, transparent);
 }
 
 /* Arabic label on the licence preview */
 .cz-arabic { font-family: 'Readex Pro Variable', 'Geeza Pro', 'Noto Sans Arabic', Tahoma, sans-serif; }
-
 /* ---------------------------------------------------------------------------
    Admin
 --------------------------------------------------------------------------- */

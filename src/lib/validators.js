@@ -152,6 +152,7 @@ export function cleanSettings(input) {
   };
 
   out.theme = {
+    version: SETTINGS_DEFAULTS.theme.version, // marks the theme as saved under the current look
     ink: isHex(merged.theme.ink) ? merged.theme.ink : SETTINGS_DEFAULTS.theme.ink,
     royal: isHex(merged.theme.royal) ? merged.theme.royal : SETTINGS_DEFAULTS.theme.royal,
     accent: isHex(merged.theme.accent) ? merged.theme.accent : SETTINGS_DEFAULTS.theme.accent,

@@ -138,6 +138,7 @@ const home = page(
       ctaHref: '/contact',
     }),
     block('comparison', { ...COMPARISON, tone: 'mist' }),
+    block('priorities', {}),
     block('stats', {
       heading: 'More than a decade of getting companies licensed',
       text: 'Entrepreneurs, SMEs and international groups have set up in the UAE with Centriz.',

@@ -467,6 +467,72 @@ export const BLOCKS = {
     defaults: { heading: 'Talk to a setup advisor', text: '', anchor: 'enquire', tone: 'white', formTitle: 'Send an enquiry', services: '', showMap: false },
   },
 
+  priorities: {
+    label: 'Priority sorter',
+    description: 'Visitors drag their priorities into order and see which kind of company fits. Animated.',
+    icon: 'Rows3',
+    fields: [
+      ...heading,
+      anchor,
+      {
+        name: 'tone',
+        label: 'Background',
+        type: 'select',
+        width: 'half',
+        options: [
+          { value: 'white', label: 'White' },
+          { value: 'mist', label: 'Light tint' },
+        ],
+      },
+      {
+        name: 'items',
+        label: 'Priorities (2 to 8)',
+        type: 'list',
+        itemLabel: 'label',
+        addLabel: 'Add priority',
+        fields: [
+          { name: 'label', label: 'Priority', type: 'text', hint: 'Keep it short enough for two lines on a phone.' },
+          {
+            name: 'favours',
+            label: 'Points to',
+            type: 'select',
+            width: 'half',
+            options: [
+              { value: 'mainland', label: 'Mainland' },
+              { value: 'freezone', label: 'Free zone' },
+              { value: 'offshore', label: 'Offshore' },
+            ],
+          },
+        ],
+      },
+      { name: 'mainlandText', label: 'Shown when Mainland comes out on top', type: 'textarea', rows: 2 },
+      { name: 'freezoneText', label: 'Shown when Free zone comes out on top', type: 'textarea', rows: 2 },
+      { name: 'offshoreText', label: 'Shown when Offshore comes out on top', type: 'textarea', rows: 2 },
+      ...button('cta', 'Button'),
+      { name: 'footnote', label: 'Small print under the button', type: 'text' },
+    ],
+    defaults: {
+      heading: 'What matters most to your business?',
+      text: 'Put these in your own order and see which kind of company fits. It takes ten seconds and shows where to start.',
+      anchor: 'priorities',
+      tone: 'white',
+      items: [
+        { label: 'Selling directly to customers across the UAE', favours: 'mainland' },
+        { label: 'Keeping the starting cost low', favours: 'freezone' },
+        { label: 'Holding assets, shares or property', favours: 'offshore' },
+        { label: 'Bidding for government contracts', favours: 'mainland' },
+        { label: 'Selling online or to clients abroad', favours: 'freezone' },
+        { label: 'Trading outside the UAE only, with no office', favours: 'offshore' },
+      ],
+      mainlandText: 'A mainland company can trade anywhere in the UAE and take on government work. It needs an office with a tenancy contract.',
+      freezoneText: 'A free zone company keeps the starting cost down, with 100% foreign ownership and a flexi-desk in place of a full office.',
+      offshoreText: 'An offshore company suits holding assets and international trade. It cannot trade inside the UAE or sponsor residence visas.',
+      ctaLabel: 'Get this setup costed',
+      ctaHref: '#cost-calculator',
+      footnote: 'A starting point, not advice. An advisor confirms the right structure on your free consultation.',
+    },
+  },
+
   calculator: {
     label: 'Cost calculator',
     description: 'Three-step form that collects setup details and sends them as an enquiry.',

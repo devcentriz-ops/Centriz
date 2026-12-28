@@ -1,6 +1,6 @@
 // The complete shape of the site settings, with the Centriz starting values.
 // Whatever is saved in Admin → Settings / Menus / Appearance is merged over this.
-import { THEME_DEFAULT, isLegacyTheme } from './theme.js';
+import { THEME_DEFAULT, THEME_VERSION } from './theme.js';
 
 const businessSetup = [
   { label: 'Mainland company formation', href: '/mainland-company-formation-dubai' },
@@ -183,7 +183,8 @@ function merge(saved, base) {
 /** Deep-merge saved settings over the defaults. Arrays are replaced, not merged. */
 export function mergeSettings(saved = {}, base = SETTINGS_DEFAULTS) {
   const out = merge(saved, base);
-  // A database that still holds the first version's untouched navy-and-crimson theme gets the current look.
-  if (base === SETTINGS_DEFAULTS && isLegacyTheme(out.theme)) out.theme = { ...THEME_DEFAULT };
+  // A theme saved before the current look was introduced is replaced by it once.
+  // Saving in Admin → Appearance stamps the current version, so later changes are kept.
+  if (base === SETTINGS_DEFAULTS && Number(saved?.theme?.version) !== THEME_VERSION) out.theme = { ...THEME_DEFAULT };
   return out;
 }

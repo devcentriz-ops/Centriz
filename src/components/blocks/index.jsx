@@ -12,6 +12,7 @@ import { Comparison } from './Comparison';
 import { Faq } from './Faq';
 import { Contact } from './Contact';
 import { Calculator } from './Calculator';
+import { Priorities } from './Priorities';
 import { BlogList } from './BlogList';
 import { RichText, Testimonials, Team, Logos, Cta, Html } from './Simple';
 
@@ -34,12 +35,13 @@ const COMPONENTS = {
   cta: Cta,
   contact: Contact,
   calculator: Calculator,
+  priorities: Priorities,
   blogList: BlogList,
   html: Html,
 };
 
 // Interactive (client) sections only receive what they need, not the whole settings object.
-const CLIENT = new Set(['hero', 'steps', 'stats', 'comparison', 'faq', 'calculator']);
+const CLIENT = new Set(['hero', 'steps', 'stats', 'comparison', 'faq', 'calculator', 'priorities']);
 
 /** Renders a page's sections in order, skipping hidden ones. */
 export function BlockRenderer({ blocks = [], settings, page, pageNumber = 1 }) {

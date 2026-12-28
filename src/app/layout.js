@@ -1,5 +1,6 @@
 // Fonts are bundled with the project (no requests to Google Fonts).
 // Only the families chosen in Admin → Appearance are actually downloaded by browsers.
+import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/bricolage-grotesque/standard.css';
 import '@fontsource-variable/hanken-grotesk';
 import '@fontsource-variable/readex-pro';
@@ -17,7 +18,7 @@ export const metadata = {
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#141b4d',
+    themeColor: '#0c1638',
 };
 
 export default function RootLayout({ children }) {

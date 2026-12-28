@@ -1,5 +1,4 @@
-// Decorative marks borrowed from the world of official paperwork:
-// ledger columns behind dark sections, an ink seal, and a guilloche rosette.
+// Decorative pieces: the backdrop of dark sections, and the guilloche rosette of the admin sign-in page.
 
 /**
  * Guilloche rosette made of rotated ellipses. Purely decorative.
@@ -25,47 +24,15 @@ export function Rosette({ className = '', lines = 36, spin = false, stroke = 'cu
   );
 }
 
-/** Background for dark sections: a soft lift of light and fine ruled columns aligned to the page grid. */
+/**
+ * Background for dark sections: a fine grid that fades towards the edges, and a second glow.
+ * (The main blue glow comes from the stylesheet: see ".bg-ink.on-dark" in globals.css.)
+ */
 export function DarkBackdrop({ compact = false }) {
   return (
     <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
-      <div
-        className="absolute inset-0"
-        style={{
-          background: compact
-            ? 'radial-gradient(70% 120% at 90% 0%, color-mix(in oklab, var(--cz-ink) 90%, white) 0%, transparent 62%)'
-            : 'radial-gradient(65% 90% at 85% 0%, color-mix(in oklab, var(--cz-ink) 89%, white) 0%, transparent 68%)',
-        }}
-      />
-      <div className="wrap absolute inset-0">
-        <div className="cz-columns" />
-      </div>
+      <div className="cz-grid absolute inset-0" />
+      {!compact && <div className="cz-orb absolute -left-40 top-1/3 size-[34rem] opacity-25" />}
     </div>
-  );
-}
-
-/** Round ink seal with the brand name set on a circle. */
-export function Seal({ className = '', brand = 'Centriz' }) {
-  const phrase = `${String(brand).toUpperCase()} \u00b7 LICENCE READY \u00b7 `;
-  const text = phrase.length <= 28 ? phrase.repeat(2) : phrase;
-  return (
-    <svg viewBox="0 0 120 120" className={className} aria-hidden="true">
-      <defs>
-        <path id="cz-seal-path" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0" />
-      </defs>
-      <g fill="none" stroke="currentColor">
-        <circle cx="60" cy="60" r="57" strokeWidth="2.2" />
-        <circle cx="60" cy="60" r="52.5" strokeWidth="0.8" />
-        <circle cx="60" cy="60" r="34" strokeWidth="0.8" />
-        <circle cx="60" cy="60" r="30.5" strokeWidth="1.6" strokeDasharray="1.5 3" />
-        <path d="M47 61.5l9 9 18-20" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
-      <text fill="currentColor" fontSize="7.4" fontWeight="700" style={{ fontFamily: 'var(--cz-font-body)' }}>
-        {/* textLength spreads the letters evenly around the full circle */}
-        <textPath href="#cz-seal-path" startOffset="0" textLength="274" lengthAdjust="spacing">
-          {text}
-        </textPath>
-      </text>
-    </svg>
   );
 }
