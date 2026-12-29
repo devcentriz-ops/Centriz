@@ -20,11 +20,13 @@ function isActive(pathname, href = '') {
   return pathname === path || pathname.startsWith(`${path}/`);
 }
 
-// A menu item: a soft pill appears behind it on hover and marks the current page.
+// A desktop menu item, white on the navy glass. A fine line in the brand colours draws in
+// under it on hover and stays under the current page.
 const navItem = (on) =>
   cn(
-    'inline-flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[0.94rem] font-semibold transition-colors',
-    on ? 'bg-royal/10 text-royal' : 'text-ink/80 hover:bg-ink/[0.06] hover:text-ink'
+    'relative inline-flex h-11 items-center gap-1.5 px-3.5 text-[0.95rem] font-semibold transition-colors',
+    'after:absolute after:inset-x-3.5 after:bottom-1 after:h-0.5 after:origin-left after:rounded-full after:bg-[linear-gradient(90deg,var(--cz-glow),var(--cz-accent))] after:transition-transform after:duration-300',
+    on ? 'text-white after:scale-x-100' : 'text-white/80 after:scale-x-0 hover:text-white hover:after:scale-x-100'
   );
 
 export function Header({ general, nav = [], cta, topbar, contact }) {
@@ -33,8 +35,17 @@ export function Header({ general, nav = [], cta, topbar, contact }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [expanded, setExpanded] = useState(null); // open group in the mobile menu
   const [panelMax, setPanelMax] = useState(null); // tallest the mobile menu may grow
+  const [scrolled, setScrolled] = useState(false); // true once the page has moved under the bar
   const closeTimer = useRef(null);
   const barRef = useRef(null);
+
+  // The desktop glass is clear at the top of the page and deepens once content scrolls under it.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   // Close everything when the visitor navigates
   useEffect(() => {
@@ -123,7 +134,7 @@ export function Header({ general, nav = [], cta, topbar, contact }) {
       )}
 
       {/* The navbar: a frosted-glass bar that floats over the page and stays in view */}
-      <header className="cz-nav">
+            <header className="cz-nav" data-scrolled={scrolled ? '' : undefined}>
         {/* Dims the page behind the open mobile menu */}
         <AnimatePresence>
           {mobileOpen && (
@@ -142,10 +153,14 @@ export function Header({ general, nav = [], cta, topbar, contact }) {
         <div className="wrap pt-3 lg:pt-4">
           <div ref={barRef} className="relative">
             {/* The glass sits on its own layer so the menus below can be glass as well */}
-            <span className="cz-glass absolute inset-0 rounded-[1.35rem]" aria-hidden="true" />
+            {/* Light glass on phones, navy glass on desktop (.cz-navglass in globals.css) */}
+            <span className="cz-glass cz-navglass absolute inset-0 rounded-[1.35rem]" aria-hidden="true" />
+            {/* A hairline in the brand colours along the foot of the desktop bar */}
+            <span className="absolute inset-x-14 bottom-0 hidden h-px bg-[linear-gradient(90deg,transparent,var(--cz-glow),var(--cz-accent),transparent)] lg:block" aria-hidden="true" />
 
-            <div className="relative flex h-[3.75rem] items-center justify-between gap-3 pl-4 pr-2 sm:pl-5 lg:h-[4.25rem] lg:pl-6 lg:pr-3">
-              <SmartLink href="/" aria-label={`${general.siteName} home`} className="shrink-0 rounded-lg">
+            <div className="relative flex h-[3.75rem] items-center justify-between gap-3 pl-4 pr-2 sm:pl-5 lg:h-[4.6rem] lg:pl-3 lg:pr-3.5">
+              {/* On the navy bar the logo keeps its own colours by sitting on a white plate */}
+              <SmartLink href="/" aria-label={`${general.siteName} home`} className="shrink-0 rounded-lg lg:rounded-[0.95rem] lg:bg-white lg:px-4 lg:py-2.5 lg:shadow-[0_10px_24px_-12px_rgb(0_0_0/0.7)]">
                 <Logo general={general} />
               </SmartLink>
 
@@ -182,17 +197,18 @@ export function Header({ general, nav = [], cta, topbar, contact }) {
                               className={cn('absolute top-full z-50 origin-top pt-2.5', mega ? 'inset-x-0' : 'left-0 min-w-64')}
                             >
                               {mega ? (
-                                <div className="cz-glass-strong rounded-[1.35rem] p-3">
+                                <div className="cz-glass-navy on-dark rounded-[1.35rem] p-3">
                                   <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${Math.min(item.children.length, 4)}, minmax(0, 1fr))` }}>
                                     {item.children.map((group, g) => (
-                                      <div key={`${group.label}-${g}`} className="rounded-2xl p-4 transition-colors hover:bg-mist">
-                                        <SmartLink href={group.href} className="font-display text-[1.06rem] font-bold leading-tight text-ink transition-colors hover:text-royal">
+                                      <div key={`${group.label}-${g}`} className="rounded-2xl border border-transparent p-4 transition-colors hover:border-white/10 hover:bg-white/[0.06]">
+                                        <SmartLink href={group.href} className="font-display text-[1.06rem] font-bold leading-tight text-white">
                                           {group.label}
                                         </SmartLink>
+                                        <span className="mt-2.5 block h-px w-8 bg-[linear-gradient(90deg,var(--cz-glow),var(--cz-accent))]" aria-hidden="true" />
                                         <ul className="mt-2.5">
                                           {(group.children || []).map((link, l) => (
                                             <li key={`${link.label}-${l}`}>
-                                              <SmartLink href={link.href} className="block py-1.5 text-[0.92rem] leading-snug text-body transition-colors hover:text-royal">
+                                              <SmartLink href={link.href} className="block py-1.5 text-[0.92rem] leading-snug text-white/70 transition-colors hover:text-white">
                                                 {link.label}
                                               </SmartLink>
                                             </li>
@@ -203,10 +219,10 @@ export function Header({ general, nav = [], cta, topbar, contact }) {
                                   </div>
                                 </div>
                               ) : (
-                                <ul className="cz-glass-strong rounded-2xl p-2">
+                                <ul className="cz-glass-navy on-dark rounded-2xl p-2">
                                   {item.children.map((link, l) => (
                                     <li key={`${link.label}-${l}`}>
-                                      <SmartLink href={link.href} className="block rounded-xl px-3 py-2 text-[0.94rem] font-medium text-ink/85 transition-colors hover:bg-mist hover:text-royal">
+                                      <SmartLink href={link.href} className="block rounded-xl px-3 py-2 text-[0.94rem] font-medium text-white/80 transition-colors hover:bg-white/[0.08] hover:text-white">
                                         {link.label}
                                       </SmartLink>
                                     </li>

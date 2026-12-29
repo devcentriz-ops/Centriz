@@ -59,6 +59,8 @@ export const BLOCKS = {
     fields: [
       { name: 'badge', label: 'Small label above the headline', type: 'text', hint: 'One short line, shown in a glass pill with a green dot. Leave empty to hide it.' },
       { name: 'heading', label: 'Headline', type: 'textarea', rows: 2, hint: 'Put *stars* around a word to highlight it in colour, for example: Set up your company in *Dubai*.' },
+      { name: 'stageLabel', label: 'Changing lines: lead-in', type: 'text', width: 'half', hint: 'A few words shown above the changing lines.' },
+      { name: 'stageLines', label: 'Changing lines (one per line)', type: 'textarea', rows: 6, hint: 'Three show at a time and swap in turn, each flipping in. Keep every line under about 22 letters. Fewer than two lines hides this part.' },
       { name: 'text', label: 'Supporting text', type: 'textarea' },
       { name: 'chips', label: 'Moving strip of services (one per line)', type: 'textarea', rows: 6, hint: 'Shown as two rows of labels that glide past. Needs at least four lines; leave empty to hide the strip.' },
       ...button('primary', 'Main button'),
@@ -99,6 +101,8 @@ export const BLOCKS = {
     defaults: {
       badge: 'First consultation is free',
       heading: 'Start your business in Dubai',
+      stageLabel: 'One team for your',
+      stageLines: 'Trade licence\nResidence visas\nBank account\nPRO paperwork\nVAT and corporate tax\nAccounting and audit',
       text: '',
       chips:
         'Mainland company formation\nFree zone company formation\nOffshore company formation\nTrade licence renewals\nCorporate PRO services\nEmployment visas\nGolden visa\nBank account opening\nVAT registration\nTaxation services\nOutsourced accounting\nPayroll services',
