@@ -57,8 +57,10 @@ export const BLOCKS = {
     description: 'Large opening section with the interactive licence preview.',
     icon: 'LayoutTemplate',
     fields: [
-      { name: 'heading', label: 'Headline', type: 'textarea', rows: 2 },
+      { name: 'badge', label: 'Small label above the headline', type: 'text', hint: 'One short line, shown in a glass pill with a green dot. Leave empty to hide it.' },
+      { name: 'heading', label: 'Headline', type: 'textarea', rows: 2, hint: 'Put *stars* around a word to highlight it in colour, for example: Set up your company in *Dubai*.' },
       { name: 'text', label: 'Supporting text', type: 'textarea' },
+      { name: 'chips', label: 'Moving strip of services (one per line)', type: 'textarea', rows: 6, hint: 'Shown as two rows of labels that glide past. Needs at least four lines; leave empty to hide the strip.' },
       ...button('primary', 'Main button'),
       ...button('secondary', 'Second button'),
       {
@@ -95,8 +97,11 @@ export const BLOCKS = {
       ...button('preview', 'Preview card button'),
     ],
     defaults: {
+      badge: 'First consultation is free',
       heading: 'Start your business in Dubai',
       text: '',
+      chips:
+        'Mainland company formation\nFree zone company formation\nOffshore company formation\nTrade licence renewals\nCorporate PRO services\nEmployment visas\nGolden visa\nBank account opening\nVAT registration\nTaxation services\nOutsourced accounting\nPayroll services',
       primaryLabel: 'Get a free consultation',
       primaryHref: '/contact',
       secondaryLabel: '',

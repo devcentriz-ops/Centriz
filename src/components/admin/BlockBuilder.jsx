@@ -120,7 +120,7 @@ export function BlockBuilder({ blocks, onChange }) {
 
               {isOpen && (
                 <div className="border-t border-line bg-[#fafbfe] p-4 sm:p-5">
-                  <FieldList fields={def.fields} value={block.data} onChange={(data) => update(block.id, { data })} idPrefix={block.id} />
+                <FieldList fields={def.fields} value={{ ...def.defaults, ...block.data }} onChange={(data) => update(block.id, { data })} idPrefix={block.id} />
                   <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
                     <button type="button" className="adm-btn adm-btn-plain !min-h-9 !text-[0.82rem]" onClick={() => { setInsertAt(i + 1); setAdding(true); }}>
                       <Plus className="size-4" /> Add a section below

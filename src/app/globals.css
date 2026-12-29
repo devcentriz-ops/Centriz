@@ -404,6 +404,104 @@
     0 0 0 calc(var(--lift, 0) * 2px) color-mix(in oklab, var(--cz-royal) 55%, transparent);
 }
 
+/* ---------------------------------------------------------------------------
+   Home hero: moving light, headline colour, glass card effects, service strip
+--------------------------------------------------------------------------- */
+
+/* The lights behind the hero drift slowly, so the background is never still. */
+@keyframes cz-float-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-7%, 9%, 0) scale(1.14); }
+}
+@keyframes cz-float-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(10%, -8%, 0) scale(0.9); }
+}
+.cz-float-a { animation: cz-float-a 15s ease-in-out infinite; }
+.cz-float-b { animation: cz-float-b 19s ease-in-out infinite; }
+
+/* Headline words: white fading to a pale blue. Words marked with *stars* in the admin
+   run from the brand blue to the brand red instead. */
+.cz-sheen,
+.cz-sheen-accent { color: #fff; }
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .cz-sheen,
+  .cz-sheen-accent {
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+  .cz-sheen { background-image: linear-gradient(180deg, #fff 30%, color-mix(in oklab, var(--cz-glow) 38%, white) 100%); }
+  .cz-sheen-accent {
+    background-image: linear-gradient(100deg, color-mix(in oklab, var(--cz-glow) 62%, white) 0%, color-mix(in oklab, var(--cz-accent) 58%, white) 100%);
+  }
+}
+
+/* A light that travels round the edge of the glass card. */
+@property --cz-beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes cz-beam { to { --cz-beam-angle: 360deg; } }
+.cz-beam { position: relative; }
+.cz-beam::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--cz-beam-angle),
+    transparent 0 62%,
+    color-mix(in oklab, var(--cz-glow) 80%, white) 78%,
+    #fff 86%,
+    color-mix(in oklab, var(--cz-accent) 75%, white) 93%,
+    transparent 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: cz-beam 7s linear infinite;
+  pointer-events: none;
+}
+
+/* The card leans back while it is low on the screen and stands up as it is scrolled into view.
+   react-spring moves --tilt from 1 (leaning) to 0 (upright). */
+.cz-tilt {
+  transform: perspective(1100px) rotateX(calc(var(--tilt, 0) * 16deg)) scale(calc(1 - var(--tilt, 0) * 0.07));
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+/* Two rows of service labels gliding past in opposite directions. Each row holds four
+   copies of its labels and slides by exactly one copy, so the loop has no seam. */
+@keyframes cz-marquee { to { transform: translate3d(calc(-25% - 0.1875rem), 0, 0); } }
+.cz-marquee { animation: cz-marquee 46s linear infinite; }
+.cz-marquee-reverse { animation-direction: reverse; animation-duration: 58s; }
+.cz-marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+}
+
+/* A glint that crosses the main button every few seconds. */
+@keyframes cz-shine {
+  0%, 58% { transform: translateX(-130%) skewX(-18deg); }
+  88%, 100% { transform: translateX(130%) skewX(-18deg); }
+}
+.cz-shine { position: relative; overflow: hidden; isolation: isolate; }
+.cz-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent 30%, rgb(255 255 255 / 0.38) 50%, transparent 70%);
+  transform: translateX(-130%) skewX(-18deg);
+  animation: cz-shine 5s ease-in-out infinite;
+  pointer-events: none;
+}
+
 /* Arabic label on the licence preview */
 .cz-arabic { font-family: 'Readex Pro Variable', 'Geeza Pro', 'Noto Sans Arabic', Tahoma, sans-serif; }
 /* ---------------------------------------------------------------------------

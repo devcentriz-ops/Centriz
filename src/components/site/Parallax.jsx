@@ -16,6 +16,9 @@ import { animated, useReducedMotion, useSpring } from '@react-spring/web';
 
 const SceneContext = createContext(null);
 
+/** The progress of the scene around a component (a react-spring value from -1 to 1), for effects other than sliding. */
+export const useSceneProgress = () => useContext(SceneContext);
+
 const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
 
 export function ParallaxScene({ as: Tag = 'section', children, ...props }) {
